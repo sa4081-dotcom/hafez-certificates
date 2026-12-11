@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import { Check, Copy, Download, Printer } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  FileDown,
+  Printer,
+  Share2,
+  X,
+} from 'lucide-react';
 import {
   CERTIFICATE_CANVAS_HEIGHT,
   CERTIFICATE_CANVAS_WIDTH,
@@ -11,6 +20,10 @@ import {
   CertificateData,
   DEFAULT_CERTIFICATE_DATA,
 } from './types/certificate';
+import {
+  ExportedPdfResult,
+  exportCertificateToPdf,
+} from './utils/exportPdf';
 
 const STORAGE_KEY_DATA = 'hafiz_certificate_data_v1';
 const STORAGE_KEY_BATCH = 'hafiz_certificate_batch_v1';
@@ -46,6 +59,11 @@ export default function App() {
   );
   const [printMode, setPrintMode] = useState<'single' | 'batch'>('single');
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [exportedPdf, setExportedPdf] = useState<ExportedPdfResult | null>(
+    null,
+  );
   const [copiedText, setCopiedText] = useState(false);
 
   const previewContainerRef = useRef<HTMLDivElement>(null);
@@ -141,6 +159,65 @@ export default function App() {
         window.print();
       });
     });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (exportedPdf?.blobUrl) {
+        URL.revokeObjectURL(exportedPdf.blobUrl);
+      }
+    };
+  }, [exportedPdf]);
+
+  const handleExportPdf = async () => {
+    if (!exportSheetRef.current || isExportingPdf) return;
+    setIsExportingPdf(true);
+    setPdfError(null);
+    try {
+      const studentForName = data.leaveBlankForHandwriting
+        ? ''
+        : activeStudentName;
+      const result = await exportCertificateToPdf(
+        exportSheetRef.current,
+        studentForName,
+      );
+      setExportedPdf((prev) => {
+        if (prev?.blobUrl) {
+          URL.revokeObjectURL(prev.blobUrl);
+        }
+        return result;
+      });
+    } catch (err) {
+      setPdfError(
+        err instanceof Error
+          ? err.message
+          : 'حدث خطأ أثناء إنشاء ملف PDF، يرجى المحاولة مرة أخرى.',
+      );
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  const handleSharePdf = async () => {
+    if (!exportedPdf) return;
+    try {
+      const file = new File([exportedPdf.blob], exportedPdf.filename, {
+        type: 'application/pdf',
+      });
+      if (
+        typeof navigator.share === 'function' &&
+        (!navigator.canShare || navigator.canShare({ files: [file] }))
+      ) {
+        await navigator.share({
+          files: [file],
+          title: exportedPdf.filename,
+        });
+        return;
+      }
+    } catch {
+      // Fallback to opening blob URL below if user didn't cancel
+    }
+    window.open(exportedPdf.blobUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleDownloadPng = async () => {
@@ -248,8 +325,17 @@ export default function App() {
               </button>
             </nav>
 
-            {/* Zone 3: Single Primary Action */}
-            <div className="flex items-center shrink-0">
+            {/* Zone 3: Print & PDF Export Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                disabled={isExportingPdf}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F4C3A] bg-white border border-[#0F4C3A] rounded-lg hover:bg-[#0F4C3A]/5 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+              >
+                <FileDown className="w-4 h-4" />
+                <span>{isExportingPdf ? 'جاري التصدير...' : 'تصدير PDF'}</span>
+              </button>
               <button
                 type="button"
                 onClick={handlePrintSingle}
@@ -324,6 +410,55 @@ export default function App() {
 
             {/* Certificate Canvas Stage */}
             <section className="bg-[#EBE7DD] border border-stone-300/80 rounded-xl p-4 sm:p-6">
+              {pdfError && (
+                <div className="mb-3 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+                  <span>{pdfError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPdfError(null)}
+                    aria-label="إغلاق التنبيه"
+                    className="text-red-600 hover:text-red-900"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              {exportedPdf && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-white border border-stone-200 text-xs text-stone-700">
+                  <span className="font-medium text-stone-900 truncate max-w-[320px]">
+                    تم تجهيز الملف: {exportedPdf.filename}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={exportedPdf.blobUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0F4C3A] text-white font-medium hover:bg-[#0B3A2C] transition-colors whitespace-nowrap"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>معاينة / فتح PDF</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleSharePdf}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors whitespace-nowrap"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>حفظ / مشاركة</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExportedPdf(null)}
+                      aria-label="إغلاق"
+                      className="p-1 text-stone-400 hover:text-stone-700"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {selectedBatchIndex !== null && batchStudents[selectedBatchIndex] && (
                 <div className="mb-3 flex items-center justify-between text-xs text-stone-600">
                   <span className="tabular-nums">
@@ -390,8 +525,9 @@ export default function App() {
         </footer>
       </div>
 
-      {/* Unscaled Offscreen Target for High-DPI PNG Export */}
+      {/* Unscaled Offscreen Target for High-DPI PNG & PDF Export */}
       <div
+        id="certificate-pdf-wrapper"
         className="fixed -left-[9999px] top-0 pointer-events-none no-print"
         aria-hidden="true"
       >

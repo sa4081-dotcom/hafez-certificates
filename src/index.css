@@ -29,6 +29,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.certificate-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 /* Print Styles for Exact A4 Landscape Output */
 @page {
   size: A4 landscape;

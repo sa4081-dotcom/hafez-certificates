@@ -53,13 +53,15 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
     <div
       ref={sheetRef}
       dir="rtl"
-      className="relative overflow-hidden select-none"
+      className="certificate-sheet relative overflow-hidden select-none"
       style={{
         width: `${CERTIFICATE_CANVAS_WIDTH}px`,
         height: `${CERTIFICATE_CANVAS_HEIGHT}px`,
         backgroundColor: theme.paperBg,
         color: theme.textMain,
         fontFamily: '"Amiri", "Traditional Arabic", serif',
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
       }}
     >
       {/* Vector Border & Geometric Background */}
