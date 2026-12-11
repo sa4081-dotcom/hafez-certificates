@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Check,
   FileText,
-  Palette,
   Plus,
   Printer,
   RotateCcw,
@@ -10,14 +8,11 @@ import {
   Users,
 } from 'lucide-react';
 import {
-  CERTIFICATE_THEMES,
   CertificateData,
   DEFAULT_CERTIFICATE_DATA,
-  FrameStyleId,
-  ThemeId,
 } from '../types/certificate';
 
-export type StudioTab = 'details' | 'design' | 'batch';
+export type StudioTab = 'details' | 'batch';
 
 interface StudioSidebarProps {
   activeTab: StudioTab;
@@ -73,7 +68,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   const handleFillSampleName = () => {
     setSelectedBatchIndex(null);
     onChange({
-      studentName: 'عبدالله بن محمد بن علي الحلي',
+      studentName: 'أنس علي سالم',
       leaveBlankForHandwriting: false,
     });
   };
@@ -81,7 +76,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   return (
     <aside className="bg-white border border-stone-200 rounded-xl overflow-hidden">
       {/* Segmented Control Tabs */}
-      <div className="p-2 bg-stone-100/80 border-b border-stone-200 grid grid-cols-3 gap-1">
+      <div className="p-2 bg-stone-100/80 border-b border-stone-200 grid grid-cols-2 gap-1">
         <button
           type="button"
           onClick={() => setActiveTab('details')}
@@ -92,19 +87,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
-          <span>البيانات</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('design')}
-          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-            activeTab === 'design'
-              ? 'bg-white text-stone-900 shadow-xs border border-stone-200/70'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <Palette className="w-3.5 h-3.5" />
-          <span>المظهر</span>
+          <span>بيانات الشهادة</span>
         </button>
         <button
           type="button"
@@ -140,7 +123,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 <button
                   type="button"
                   onClick={handleFillSampleName}
-                  className="text-xs font-medium text-[#0F4C3A] hover:underline whitespace-nowrap"
+                  className="text-xs font-medium text-[#146F72] hover:underline whitespace-nowrap"
                 >
                   إدراج اسم تجريبي
                 </button>
@@ -155,7 +138,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   onChange({ studentName: e.target.value });
                 }}
                 placeholder="اكتب اسم الطالب الثلاثي أو الرباعي..."
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A] disabled:bg-stone-50 disabled:text-stone-400"
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72] disabled:bg-stone-50 disabled:text-stone-400"
               />
               <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
                 <input
@@ -164,7 +147,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   onChange={(e) =>
                     onChange({ leaveBlankForHandwriting: e.target.checked })
                   }
-                  className="h-4 w-4 rounded border-stone-300 text-[#0F4C3A] focus:ring-[#0F4C3A]"
+                  className="h-4 w-4 rounded border-stone-300 text-[#146F72] focus:ring-[#146F72]"
                 />
                 <span className="text-xs text-stone-600">
                   ترك سطر منقوط فارغ للكتابة اليدوية بعد الطباعة
@@ -172,21 +155,19 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               </label>
             </div>
 
+            {/* Circle, Grade, Exam & Date */}
             <div className="border-t border-stone-100 pt-4 space-y-3">
               <div className="flex items-center justify-between">
-                <label
-                  htmlFor="circle-name-input"
-                  className="text-sm font-semibold text-stone-900"
-                >
-                  الحلقة والتاريخ
-                </label>
+                <span className="text-sm font-semibold text-stone-900">
+                  بيانات الحلقة والاختبار
+                </span>
                 <button
                   type="button"
                   onClick={onResetPhrase}
                   className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800 whitespace-nowrap"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>استعادة الصياغة الأصلية</span>
+                  <span>استعادة الافتراضي</span>
                 </button>
               </div>
 
@@ -202,8 +183,44 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   type="text"
                   value={data.circleName}
                   onChange={(e) => onChange({ circleName: e.target.value })}
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                  placeholder="مثال: عاصم بن أبي النجود"
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label
+                    htmlFor="grade-input"
+                    className="block text-xs text-stone-500 mb-1"
+                  >
+                    الدرجة
+                  </label>
+                  <input
+                    id="grade-input"
+                    type="text"
+                    value={data.grade}
+                    onChange={(e) => onChange({ grade: e.target.value })}
+                    placeholder="مثال: ممتاز أو 98%"
+                    className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="exam-name-input"
+                    className="block text-xs text-stone-500 mb-1"
+                  >
+                    اسم الاختبار
+                  </label>
+                  <input
+                    id="exam-name-input"
+                    type="text"
+                    value={data.examName}
+                    onChange={(e) => onChange({ examName: e.target.value })}
+                    placeholder="مثال: المسارات"
+                    className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
+                  />
+                </div>
               </div>
 
               <div>
@@ -211,7 +228,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   htmlFor="date-input"
                   className="block text-xs text-stone-500 mb-1"
                 >
-                  التاريخ (اختياري — يُترك فارغاً إن لم ترغب بطباعته)
+                  التاريخ (اختياري)
                 </label>
                 <input
                   id="date-input"
@@ -219,17 +236,17 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   value={data.dateLabel}
                   onChange={(e) => onChange({ dateLabel: e.target.value })}
                   placeholder="مثال: ١٤٤٨/٠٦/١٥ هـ"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
                 />
               </div>
             </div>
 
-            {/* Signatories */}
+            {/* Three Signatories & Logo/Seal */}
             <div className="border-t border-stone-100 pt-4 space-y-3">
               <span className="block text-sm font-semibold text-stone-900">
-                التوقيعات والختم
+                أسماء الموقعين والشعار والختم
               </span>
-              <div className="grid grid-cols-1 gap-2.5">
+              <div className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label
@@ -243,8 +260,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                       type="text"
                       value={data.teacherName}
                       onChange={(e) => onChange({ teacherName: e.target.value })}
-                      placeholder="اسم المعلم (اختياري)"
-                      className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                      placeholder="الاسم (اختياري)"
+                      className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
                     />
                   </div>
                   <div>
@@ -261,8 +278,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                       onChange={(e) =>
                         onChange({ supervisorName: e.target.value })
                       }
-                      placeholder="اسم مدير الحلقة (اختياري)"
-                      className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                      placeholder="الاسم (اختياري)"
+                      className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
                     />
                   </div>
                 </div>
@@ -279,12 +296,12 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     value={data.directorName}
                     onChange={(e) => onChange({ directorName: e.target.value })}
                     placeholder="اسم مدير الجمعية (اختياري)"
-                    className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1">
+              <div className="flex flex-wrap gap-x-5 gap-y-2.5 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -292,21 +309,9 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onChange={(e) =>
                       onChange({ showOfficialLogo: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-stone-300 text-[#0F4C3A] focus:ring-[#0F4C3A]"
+                    className="h-4 w-4 rounded border-stone-300 text-[#146F72] focus:ring-[#146F72]"
                   />
-                  <span className="text-xs text-stone-700">شعار في الأعلى</span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={data.showLogoWatermark}
-                    onChange={(e) =>
-                      onChange({ showLogoWatermark: e.target.checked })
-                    }
-                    className="h-4 w-4 rounded border-stone-300 text-[#0F4C3A] focus:ring-[#0F4C3A]"
-                  />
-                  <span className="text-xs text-stone-700">خلفية شفافة للشعار</span>
+                  <span className="text-xs text-stone-700">شعار الجمعية</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -314,21 +319,23 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     type="checkbox"
                     checked={data.showSeal}
                     onChange={(e) => onChange({ showSeal: e.target.checked })}
-                    className="h-4 w-4 rounded border-stone-300 text-[#0F4C3A] focus:ring-[#0F4C3A]"
+                    className="h-4 w-4 rounded border-stone-300 text-[#146F72] focus:ring-[#146F72]"
                   />
-                  <span className="text-xs text-stone-700">كلمة ختم</span>
+                  <span className="text-xs text-stone-700">الختم الدائري</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
-                    checked={data.showBismillah}
+                    checked={data.showExtraSignatures}
                     onChange={(e) =>
-                      onChange({ showBismillah: e.target.checked })
+                      onChange({ showExtraSignatures: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-stone-300 text-[#0F4C3A] focus:ring-[#0F4C3A]"
+                    className="h-4 w-4 rounded border-stone-300 text-[#146F72] focus:ring-[#146F72]"
                   />
-                  <span className="text-xs text-stone-700">البسملة</span>
+                  <span className="text-xs text-stone-700">
+                    إظهار توقيعي مدرس ومدير الحلقة
+                  </span>
                 </label>
               </div>
             </div>
@@ -340,7 +347,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 onClick={() => setShowPhraseEditor((prev) => !prev)}
                 className="flex w-full items-center justify-between text-xs font-medium text-stone-600 hover:text-stone-900"
               >
-                <span>تعديل نصوص الصياغة (اختياري)</span>
+                <span>تعديل العنوان أو النصوص الثابتة (اختياري)</span>
                 <span>{showPhraseEditor ? 'إخفاء' : 'فتح'}</span>
               </button>
 
@@ -359,25 +366,23 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-stone-500 mb-1">
-                      نص التهنئة الافتتاحي
+                      السطر الافتتاحي
                     </label>
-                    <textarea
-                      rows={2}
-                      value={data.introLine}
-                      onChange={(e) => onChange({ introLine: e.target.value })}
-                      className="w-full px-3 py-1.5 text-xs border border-stone-300 rounded-lg resize-none"
+                    <input
+                      type="text"
+                      value={data.introLine1}
+                      onChange={(e) => onChange({ introLine1: e.target.value })}
+                      className="w-full px-3 py-1.5 text-xs border border-stone-300 rounded-lg"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] text-stone-500 mb-1">
-                      سطر التقدير والمسار
+                      عبارة التهنئة
                     </label>
                     <input
                       type="text"
-                      value={data.achievementLine}
-                      onChange={(e) =>
-                        onChange({ achievementLine: e.target.value })
-                      }
+                      value={data.introLine2}
+                      onChange={(e) => onChange({ introLine2: e.target.value })}
                       className="w-full px-3 py-1.5 text-xs border border-stone-300 rounded-lg"
                     />
                   </div>
@@ -400,148 +405,6 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           </>
         )}
 
-        {activeTab === 'design' && (
-          <div className="space-y-5">
-            {/* Color Palette Selector */}
-            <div className="space-y-2.5">
-              <span className="block text-sm font-semibold text-stone-900">
-                لوحة الألوان الرسمية
-              </span>
-              <div className="space-y-2">
-                {(Object.keys(CERTIFICATE_THEMES) as ThemeId[]).map((key) => {
-                  const palette = CERTIFICATE_THEMES[key];
-                  const isActive = data.theme === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => onChange({ theme: key })}
-                      className={`w-full flex items-center justify-between p-3 rounded-lg border text-right transition-colors ${
-                        isActive
-                          ? 'border-[#0F4C3A] bg-stone-50'
-                          : 'border-stone-200 hover:border-stone-300 bg-white'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-stone-900">
-                            {palette.name}
-                          </span>
-                          {isActive && (
-                            <Check className="w-3.5 h-3.5 text-[#0F4C3A]" />
-                          )}
-                        </div>
-                        <p className="text-xs text-stone-500">
-                          {palette.description}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0 mr-3">
-                        {palette.swatchColors.map((hex, i) => (
-                          <span
-                            key={i}
-                            className="w-4 h-4 rounded-full border border-stone-300"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Frame Ornament Style */}
-            <div className="border-t border-stone-100 pt-4 space-y-2.5">
-              <span className="block text-sm font-semibold text-stone-900">
-                نمط الإطار الزخرفي
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { id: 'islamic-arabesque', label: 'زخرفة هندسية إسلامية' },
-                    { id: 'classic-double', label: 'إطار كلاسيكي مزدوج' },
-                  ] as { id: FrameStyleId; label: string }[]
-                ).map((item) => {
-                  const active = data.frameStyle === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onChange({ frameStyle: item.id })}
-                      className={`py-2.5 px-3 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
-                        active
-                          ? 'border-[#0F4C3A] bg-[#0F4C3A]/5 text-[#0F4C3A]'
-                          : 'border-stone-200 text-stone-700 hover:border-stone-300'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Student Name Font Scale */}
-            <div className="border-t border-stone-100 pt-4 space-y-2.5">
-              <span className="block text-sm font-semibold text-stone-900">
-                حجم خط اسم الطالب
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'md', label: 'متوسط' },
-                    { id: 'lg', label: 'قياسي' },
-                    { id: 'xl', label: 'كبير' },
-                  ] as const
-                ).map((size) => (
-                  <button
-                    key={size.id}
-                    type="button"
-                    onClick={() => onChange({ studentNameScale: size.id })}
-                    className={`py-2 px-3 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
-                      data.studentNameScale === size.id
-                        ? 'border-[#0F4C3A] bg-[#0F4C3A]/5 text-[#0F4C3A]'
-                        : 'border-stone-200 text-stone-700 hover:border-stone-300'
-                    }`}
-                  >
-                    {size.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Watermark Opacity */}
-            {data.showLogoWatermark && (
-              <div className="border-t border-stone-100 pt-4 space-y-2.5">
-                <span className="block text-sm font-semibold text-stone-900">
-                  وضوح الشعار في الخلفية
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      { id: 'light', label: 'شفاف خفيف' },
-                      { id: 'medium', label: 'شفاف متوسط' },
-                    ] as const
-                  ).map((level) => (
-                    <button
-                      key={level.id}
-                      type="button"
-                      onClick={() => onChange({ watermarkOpacity: level.id })}
-                      className={`py-2 px-3 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
-                        data.watermarkOpacity === level.id
-                          ? 'border-[#0F4C3A] bg-[#0F4C3A]/5 text-[#0F4C3A]'
-                          : 'border-stone-200 text-stone-700 hover:border-stone-300'
-                      }`}
-                    >
-                      {level.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {activeTab === 'batch' && (
           <div className="space-y-4">
             <div className="space-y-1">
@@ -559,8 +422,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 rows={4}
                 value={batchInput}
                 onChange={(e) => setBatchInput(e.target.value)}
-                placeholder={'أدخل كل اسم في سطر مستقل:\nمحمد بن أحمد الحلي\nعبدالرحمن بن خالد العمري\nسلمان بن فهد القرني'}
-                className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C3A]/20 focus:border-[#0F4C3A]"
+                placeholder={'أدخل كل اسم في سطر مستقل:\nأنس علي سالم\nمحمد أحمد الحلي\nعبدالرحمن خالد العمري'}
+                className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#146F72]/20 focus:border-[#146F72]"
               />
               <button
                 type="button"
@@ -598,7 +461,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                       <li
                         key={`${name}-${idx}`}
                         className={`flex items-center justify-between px-3 py-2 text-xs transition-colors ${
-                          isSelected ? 'bg-[#0F4C3A]/8' : 'hover:bg-stone-50'
+                          isSelected ? 'bg-[#146F72]/10' : 'hover:bg-stone-50'
                         }`}
                       >
                         <button
@@ -630,7 +493,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 <button
                   type="button"
                   onClick={onPrintBatch}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0F4C3A] text-white text-xs font-semibold hover:bg-[#0B3A2C] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#146F72] text-white text-xs font-semibold hover:bg-[#0D5255] transition-colors"
                 >
                   <Printer className="w-4 h-4" />
                   <span className="tabular-nums">

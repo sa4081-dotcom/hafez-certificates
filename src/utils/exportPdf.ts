@@ -92,7 +92,7 @@ export function buildCertificatePdfFilename(studentName: string): string {
     .trim()
     .replace(/[\\/:*?"<>|]/g, '')
     .replace(/\s+/g, ' ');
-  return cleanName ? `شهادة - ${cleanName}.pdf` : 'شهادة - انجاز وتميز.pdf';
+  return cleanName ? `شهادة - ${cleanName}.pdf` : 'شهادة - إنجاز وتميز.pdf';
 }
 
 export interface ExportedPdfResult {

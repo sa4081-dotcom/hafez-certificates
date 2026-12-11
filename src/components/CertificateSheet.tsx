@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
+import titleCalligraphyImg from '../assets/images/certificate_title_calligraphy_1797000285954.jpg';
 import {
-  CERTIFICATE_THEMES,
   CertificateData,
+  PHOTO_CERTIFICATE_COLORS,
 } from '../types/certificate';
 import {
-  AssociationEmblem,
-  CertificateFrame,
-  TitleDivider,
+  CircularAssociationSeal,
+  FallbackAssociationEmblem,
+  IslamicTopBottomRibbon,
+  PhotoCornerWaves,
+  TitleCalligraphyFlourish,
 } from './IslamicOrnament';
 
 interface CertificateSheetProps {
@@ -25,18 +28,12 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
   sheetRef,
 }) => {
   const [logoLoadError, setLogoLoadError] = useState(false);
-  const theme = CERTIFICATE_THEMES[data.theme];
+  const [titleImgError, setTitleImgError] = useState(false);
+
   const activeName =
     studentNameOverride !== undefined ? studentNameOverride : data.studentName;
   const trimmedName = activeName.trim();
   const showBlankLine = data.leaveBlankForHandwriting || trimmedName.length === 0;
-
-  const studentNameFontSize =
-    data.studentNameScale === 'xl'
-      ? '42px'
-      : data.studentNameScale === 'md'
-        ? '32px'
-        : '37px';
 
   const resolvedLogoUrl =
     data.logoUrl.startsWith('/') && !data.logoUrl.startsWith(import.meta.env.BASE_URL)
@@ -45,9 +42,16 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
 
   const shouldRenderImageLogo =
     data.showOfficialLogo && Boolean(resolvedLogoUrl) && !logoLoadError;
-  const shouldRenderWatermark =
-    data.showLogoWatermark && Boolean(resolvedLogoUrl) && !logoLoadError;
-  const watermarkOpacityValue = data.watermarkOpacity === 'medium' ? 0.13 : 0.075;
+
+  const isDefaultTitle =
+    data.title.trim() === 'شهادة إنجاز وتميز' ||
+    data.title.trim() === 'شهادة انجاز وتميز';
+  const showCalligraphyImage = isDefaultTitle && !titleImgError;
+
+  const hasExtraSignatures =
+    data.showExtraSignatures ||
+    Boolean(data.teacherName.trim()) ||
+    Boolean(data.supervisorName.trim());
 
   return (
     <div
@@ -57,235 +61,221 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
       style={{
         width: `${CERTIFICATE_CANVAS_WIDTH}px`,
         height: `${CERTIFICATE_CANVAS_HEIGHT}px`,
-        backgroundColor: theme.paperBg,
-        color: theme.textMain,
+        backgroundColor: PHOTO_CERTIFICATE_COLORS.background,
+        color: PHOTO_CERTIFICATE_COLORS.textInk,
         fontFamily: '"Amiri", "Traditional Arabic", serif',
         WebkitPrintColorAdjust: 'exact',
         printColorAdjust: 'exact',
       }}
     >
-      {/* Vector Border & Geometric Background */}
-      <CertificateFrame theme={theme} frameStyle={data.frameStyle} />
+      {/* Top & Bottom Geometric Islamic Ribbons */}
+      <div className="pointer-events-none absolute top-0 left-0 right-0 z-20">
+        <IslamicTopBottomRibbon position="top" />
+      </div>
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20">
+        <IslamicTopBottomRibbon position="bottom" />
+      </div>
 
-      {/* Transparent Association Logo Background Watermark */}
-      {shouldRenderWatermark && (
-        <div
-          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <img
-            src={resolvedLogoUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setLogoLoadError(true)}
-            className="w-[650px] h-auto object-contain mix-blend-multiply brightness-110 contrast-110"
-            style={{ opacity: watermarkOpacityValue }}
-          />
+      {/* Top-Left & Bottom-Right Curved Teal and Taupe Waves */}
+      <PhotoCornerWaves />
+
+      {/* Top-Right Small Association Logo (matching photo) */}
+      {data.showOfficialLogo && (
+        <div className="absolute top-[42px] right-[62px] z-20 flex items-center justify-center">
+          {shouldRenderImageLogo ? (
+            <img
+              src={resolvedLogoUrl}
+              alt="شعار جمعية حافظ لتحفيظ القرآن الكريم بوادي حلي"
+              referrerPolicy="no-referrer"
+              onError={() => setLogoLoadError(true)}
+              className="h-[68px] w-auto max-w-[210px] object-contain mix-blend-multiply"
+            />
+          ) : (
+            <FallbackAssociationEmblem />
+          )}
         </div>
       )}
 
       {/* Main Content Container */}
-      <div className="relative z-10 flex h-full w-full flex-col justify-between px-[86px] pt-[50px] pb-[52px]">
-        {/* Top Institutional Header */}
-        <div className="flex flex-col items-center text-center">
-          {data.showBismillah && (
-            <p
-              className="mb-1.5 text-[17px] font-normal tracking-normal"
-              style={{ color: theme.textMuted }}
-            >
-              {data.bismillah}
-            </p>
-          )}
-
-          {shouldRenderImageLogo ? (
-            <div className="flex items-center justify-center">
-              <img
-                src={resolvedLogoUrl}
-                alt="شعار جمعية حافظ لتحفيظ القرآن الكريم بوادي حلي"
-                referrerPolicy="no-referrer"
-                onError={() => setLogoLoadError(true)}
-                className="h-[88px] w-auto max-w-[340px] object-contain mix-blend-multiply brightness-105 contrast-105"
-              />
-            </div>
+      <div className="relative z-10 flex h-full w-full flex-col justify-between px-[80px] pt-[36px] pb-[44px]">
+        {/* Center Ornate Thuluth Calligraphy Title (matching photo) */}
+        <div className="flex flex-col items-center justify-center text-center">
+          {showCalligraphyImage ? (
+            <img
+              src={titleCalligraphyImg}
+              alt="شهادة إنجاز وتميز"
+              referrerPolicy="no-referrer"
+              onError={() => setTitleImgError(true)}
+              className="w-[410px] h-auto -my-10 object-contain mix-blend-multiply pointer-events-none"
+            />
           ) : (
-            <div className="flex items-center justify-center gap-4">
-              <AssociationEmblem theme={theme} />
-              <div className="flex flex-col items-start text-right">
-                <span
-                  className="text-[20px] font-bold leading-snug"
-                  style={{ color: theme.primary }}
-                >
-                  {data.associationHeader}
-                </span>
-                <span
-                  className="text-[12.5px] font-medium"
-                  style={{
-                    color: theme.gold,
-                    fontFamily: '"IBM Plex Sans Arabic", sans-serif',
-                  }}
-                >
-                  الحلقات القرآنية — التميز والإتقان
-                </span>
+            <>
+              <h1
+                className="font-thuluth font-normal leading-[1.12]"
+                style={{
+                  fontSize: '76px',
+                  color: PHOTO_CERTIFICATE_COLORS.textInk,
+                  fontFamily: '"Katibeh", "Amiri", serif',
+                }}
+              >
+                {isDefaultTitle ? 'شَهَادَةُ إِنْجَازٍ وَتَمَيُّزٍ' : data.title}
+              </h1>
+              <div className="-mt-1">
+                <TitleCalligraphyFlourish />
               </div>
-            </div>
+            </>
           )}
         </div>
 
-        {/* Certificate Title */}
-        <div className="flex flex-col items-center text-center my-1">
-          <h1
-            className="text-[52px] font-bold leading-[1.18]"
-            style={{ color: theme.primary }}
-          >
-            {data.title}
-          </h1>
-          <div className="mt-2">
-            <TitleDivider theme={theme} />
-          </div>
-        </div>
-
-        {/* Certificate Body — Preserving exact user phrasing */}
-        <div className="mx-auto flex w-full max-w-[880px] flex-col items-center text-center space-y-[14px]">
+        {/* Centered Certificate Body Text (matching exact photo hierarchy) */}
+        <div className="mx-auto flex w-full max-w-[820px] flex-col items-center text-center space-y-[10px]">
           <p
-            className="text-[25px] leading-[1.65]"
-            style={{ color: theme.textMain }}
+            className="text-[23px] font-bold leading-[1.55]"
+            style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
           >
-            {data.introLine}
+            {data.introLine1}
           </p>
 
-          {/* Student Name Highlight Slot */}
-          <div className="flex w-full max-w-[660px] flex-col items-center pt-1 pb-2">
+          <p
+            className="text-[32px] font-bold leading-[1.4]"
+            style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
+          >
+            {data.introLine2}
+          </p>
+
+          {/* Student Name Line in Distinct Brownish-Red */}
+          <div className="pt-2 pb-1 flex items-baseline justify-center gap-3 text-[28px] font-bold leading-[1.45]">
+            <span style={{ color: PHOTO_CERTIFICATE_COLORS.studentRedBrown }}>
+              للطالب /
+            </span>
             {showBlankLine ? (
-              <div
-                className="h-[46px] w-full max-w-[540px]"
+              <span
+                className="inline-block w-[320px] h-[30px]"
                 style={{
-                  borderBottom: `2px dotted ${theme.gold}`,
+                  borderBottom: `2px dotted ${PHOTO_CERTIFICATE_COLORS.studentRedBrown}`,
                 }}
               />
             ) : (
-              <div
-                className="px-8 pb-1 font-bold leading-[1.35]"
-                style={{
-                  fontSize: studentNameFontSize,
-                  color: theme.primary,
-                  borderBottom: `1.5px solid ${theme.goldLight}`,
-                  minWidth: '360px',
-                }}
+              <span
+                className="text-[33px] font-bold"
+                style={{ color: PHOTO_CERTIFICATE_COLORS.studentRedBrown }}
               >
                 {trimmedName}
-              </div>
+              </span>
             )}
           </div>
 
+          {/* Circle Name */}
           <p
-            className="text-[25px] leading-[1.6]"
-            style={{ color: theme.textMain }}
+            className="text-[24px] font-bold leading-[1.55]"
+            style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
           >
-            <span>{data.circlePrefix} </span>
-            <span className="font-bold" style={{ color: theme.primary }}>
-              ( {data.circleName} )
+            <span>من حلقة </span>
+            <span>{data.circleName.trim() || '........................'}</span>
+          </p>
+
+          {/* Grade & Exam Name */}
+          <p
+            className="text-[24px] font-bold leading-[1.55]"
+            style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
+          >
+            <span>{data.gradePrefix} </span>
+            <span style={{ color: PHOTO_CERTIFICATE_COLORS.studentRedBrown }}>
+              {data.grade.trim() || '......'}
             </span>
+            <span> في اختبار </span>
+            <span>{data.examName.trim() || '..................'}</span>
           </p>
 
+          {/* Closing Prayer */}
           <p
-            className="text-[26px] font-bold leading-[1.6]"
-            style={{ color: theme.textMain }}
-          >
-            {data.achievementLine}
-          </p>
-
-          <p
-            className="pt-1 text-[23px] leading-[1.6]"
-            style={{ color: theme.textMuted }}
+            className="pt-1 text-[23px] font-bold leading-[1.55]"
+            style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
           >
             {data.closingLine}
           </p>
         </div>
 
-        {/* Bottom Signatories & Stamp Label Row */}
-        <div className="mt-2 grid grid-cols-4 items-end gap-5 px-2">
-          {/* Signatory 1: Teacher */}
-          <div className="flex flex-col items-center text-center">
-            <span
-              className="text-[17px] font-bold"
-              style={{ color: theme.primary }}
-            >
-              {data.teacherTitle}
-            </span>
-            <div
-              className="mt-4 flex h-[32px] w-[170px] items-end justify-center pb-1 text-[16px] font-semibold"
-              style={{
-                borderBottom: `1px solid ${theme.goldLight}`,
-                color: theme.textMain,
-              }}
-            >
-              {data.teacherName.trim() || ''}
-            </div>
-          </div>
-
-          {/* Signatory 2: Circle Supervisor (مدير الحلقة) */}
-          <div className="flex flex-col items-center text-center">
-            <span
-              className="text-[17px] font-bold"
-              style={{ color: theme.primary }}
-            >
-              {data.supervisorTitle}
-            </span>
-            <div
-              className="mt-4 flex h-[32px] w-[170px] items-end justify-center pb-1 text-[16px] font-semibold"
-              style={{
-                borderBottom: `1px solid ${theme.goldLight}`,
-                color: theme.textMain,
-              }}
-            >
-              {data.supervisorName.trim() || ''}
-            </div>
-          </div>
-
-          {/* Stamp Word (ختم) & Optional Date */}
-          <div className="flex flex-col items-center justify-between text-center min-h-[74px]">
-            {data.showSeal ? (
-              <span
-                className="text-[17px] font-bold"
-                style={{ color: theme.primary }}
-              >
-                ختم
-              </span>
-            ) : (
-              <span />
+        {/* Bottom Area matching Photo: Circular Seal Center + إدارة الجمعية Left + Optional Signatories */}
+        <div className="grid grid-cols-3 items-end gap-4 px-2 pb-[8px]">
+          {/* Right Zone (above bottom-right curved wave): Optional Teacher/Supervisor if enabled */}
+          <div className="flex items-end justify-start gap-6 pb-2">
+            {hasExtraSignatures && (
+              <>
+                <div className="flex flex-col items-center text-center">
+                  <span
+                    className="text-[14px] font-bold"
+                    style={{ color: PHOTO_CERTIFICATE_COLORS.tealDark }}
+                  >
+                    {data.teacherTitle}
+                  </span>
+                  <div
+                    className="mt-4 h-[18px] w-[120px] text-[13px] font-bold"
+                    style={{
+                      borderBottom: `1px solid ${PHOTO_CERTIFICATE_COLORS.lineStroke}`,
+                      color: PHOTO_CERTIFICATE_COLORS.textInk,
+                    }}
+                  >
+                    {data.teacherName.trim() || ''}
+                  </div>
+                </div>
+                <div className="flex flex-col items-center text-center">
+                  <span
+                    className="text-[14px] font-bold"
+                    style={{ color: PHOTO_CERTIFICATE_COLORS.tealDark }}
+                  >
+                    {data.supervisorTitle}
+                  </span>
+                  <div
+                    className="mt-4 h-[18px] w-[120px] text-[13px] font-bold"
+                    style={{
+                      borderBottom: `1px solid ${PHOTO_CERTIFICATE_COLORS.lineStroke}`,
+                      color: PHOTO_CERTIFICATE_COLORS.textInk,
+                    }}
+                  >
+                    {data.supervisorName.trim() || ''}
+                  </div>
+                </div>
+              </>
             )}
-            {data.dateLabel.trim() ? (
+          </div>
+
+          {/* Center: Circular Seal */}
+          <div className="flex flex-col items-center justify-end text-center">
+            {data.showSeal ? (
+              <CircularAssociationSeal />
+            ) : (
+              <div className="h-[90px]" />
+            )}
+            {data.dateLabel.trim() && (
               <span
-                className="mt-auto text-[12.5px]"
+                className="mt-1 text-[12px]"
                 style={{
-                  color: theme.textMuted,
+                  color: PHOTO_CERTIFICATE_COLORS.textMuted,
                   fontFamily: '"IBM Plex Sans Arabic", sans-serif',
                 }}
               >
                 التاريخ: {data.dateLabel}
               </span>
-            ) : (
-              <span />
             )}
           </div>
 
-          {/* Signatory 3: Association Management */}
-          <div className="flex flex-col items-center text-center">
+          {/* Left Zone (bottom-left corner, matching photo): إدارة الجمعية */}
+          <div className="flex flex-col items-center justify-end text-center pb-2 pl-8">
             <span
-              className="text-[17px] font-bold"
-              style={{ color: theme.primary }}
+              className="text-[19px] font-bold"
+              style={{ color: PHOTO_CERTIFICATE_COLORS.textInk }}
             >
               {data.directorTitle}
             </span>
-            <div
-              className="mt-4 flex h-[32px] w-[170px] items-end justify-center pb-1 text-[16px] font-semibold"
-              style={{
-                borderBottom: `1px solid ${theme.goldLight}`,
-                color: theme.textMain,
-              }}
-            >
-              {data.directorName.trim() || ''}
-            </div>
+            {data.directorName.trim() && (
+              <span
+                className="mt-2 text-[15px] font-bold"
+                style={{ color: PHOTO_CERTIFICATE_COLORS.textMuted }}
+              >
+                {data.directorName}
+              </span>
+            )}
           </div>
         </div>
       </div>

@@ -2,6 +2,8 @@
 
 @theme {
   --font-serif-ar: "Amiri", "Traditional Arabic", Georgia, serif;
+  --font-diwani-ar: "Aref Ruqaa", "Amiri", serif;
+  --font-thuluth-ar: "Katibeh", "Amiri", serif;
   --font-sans-ar: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
 }
 
@@ -23,6 +25,14 @@
 
 .font-certificate {
   font-family: var(--font-serif-ar);
+}
+
+.font-diwani {
+  font-family: var(--font-diwani-ar);
+}
+
+.font-thuluth {
+  font-family: var(--font-thuluth-ar);
 }
 
 .tabular-nums {

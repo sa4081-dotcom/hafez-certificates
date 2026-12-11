@@ -25,7 +25,7 @@ import {
   exportCertificateToPdf,
 } from './utils/exportPdf';
 
-const STORAGE_KEY_DATA = 'hafiz_certificate_data_v1';
+const STORAGE_KEY_DATA = 'hafiz_certificate_data_v3';
 const STORAGE_KEY_BATCH = 'hafiz_certificate_batch_v1';
 
 export default function App() {
@@ -113,13 +113,16 @@ export default function App() {
     setData((prev) => ({
       ...prev,
       title: DEFAULT_CERTIFICATE_DATA.title,
-      bismillah: DEFAULT_CERTIFICATE_DATA.bismillah,
-      associationHeader: DEFAULT_CERTIFICATE_DATA.associationHeader,
-      introLine: DEFAULT_CERTIFICATE_DATA.introLine,
-      circlePrefix: DEFAULT_CERTIFICATE_DATA.circlePrefix,
+      introLine1: DEFAULT_CERTIFICATE_DATA.introLine1,
+      introLine2: DEFAULT_CERTIFICATE_DATA.introLine2,
       circleName: DEFAULT_CERTIFICATE_DATA.circleName,
-      achievementLine: DEFAULT_CERTIFICATE_DATA.achievementLine,
+      gradePrefix: DEFAULT_CERTIFICATE_DATA.gradePrefix,
+      grade: DEFAULT_CERTIFICATE_DATA.grade,
+      examName: DEFAULT_CERTIFICATE_DATA.examName,
       closingLine: DEFAULT_CERTIFICATE_DATA.closingLine,
+      teacherTitle: DEFAULT_CERTIFICATE_DATA.teacherTitle,
+      supervisorTitle: DEFAULT_CERTIFICATE_DATA.supervisorTitle,
+      directorTitle: DEFAULT_CERTIFICATE_DATA.directorTitle,
     }));
   };
 
@@ -245,7 +248,7 @@ export default function App() {
       const link = document.createElement('a');
       const cleanName = activeStudentName.trim()
         ? activeStudentName.trim().replace(/\s+/g, '_')
-        : 'شهادة_انجاز_وتميز';
+        : 'شهادة_اجتياز';
       link.download = `${cleanName}.png`;
       link.href = dataUrl;
       link.click();
@@ -262,9 +265,11 @@ export default function App() {
     const fullText = [
       data.title,
       '',
-      `${data.introLine} ${studentText}`,
-      `${data.circlePrefix} ( ${data.circleName} )`,
-      data.achievementLine,
+      data.introLine1,
+      data.introLine2,
+      `للطالب / ${studentText}`,
+      `من حلقة ${data.circleName}`,
+      `${data.gradePrefix} ${data.grade} في اختبار ${data.examName}`,
       data.closingLine,
     ].join('\n');
 
@@ -286,7 +291,7 @@ export default function App() {
         <header className="bg-white border-b border-stone-200">
           <div className="max-w-[1440px] mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
             {/* Zone 1: Single-line Brand Title */}
-            <span className="text-lg font-bold tracking-tight text-[#0F4C3A] whitespace-nowrap shrink-0">
+            <span className="text-lg font-bold tracking-tight text-[#146F72] whitespace-nowrap shrink-0">
               منصة شهادات حافظ
             </span>
 
@@ -297,29 +302,18 @@ export default function App() {
                 onClick={() => setActiveTab('details')}
                 className={`whitespace-nowrap shrink-0 transition-colors hover:text-stone-900 ${
                   activeTab === 'details'
-                    ? 'text-[#0F4C3A] underline underline-offset-8 decoration-2'
+                    ? 'text-[#146F72] underline underline-offset-8 decoration-2'
                     : ''
                 }`}
               >
-                بيانات الطالب
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('design')}
-                className={`whitespace-nowrap shrink-0 transition-colors hover:text-stone-900 ${
-                  activeTab === 'design'
-                    ? 'text-[#0F4C3A] underline underline-offset-8 decoration-2'
-                    : ''
-                }`}
-              >
-                المظهر والإطار
+                بيانات الشهادة
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('batch')}
                 className={`whitespace-nowrap shrink-0 transition-colors hover:text-stone-900 ${
                   activeTab === 'batch'
-                    ? 'text-[#0F4C3A] underline underline-offset-8 decoration-2'
+                    ? 'text-[#146F72] underline underline-offset-8 decoration-2'
                     : ''
                 }`}
               >
@@ -330,7 +324,7 @@ export default function App() {
                 onClick={handleResetPhrase}
                 className="whitespace-nowrap shrink-0 transition-colors hover:text-stone-900"
               >
-                استعادة الصياغة
+                استعادة الافتراضي
               </button>
             </nav>
 
@@ -340,7 +334,7 @@ export default function App() {
                 type="button"
                 onClick={handleExportPdf}
                 disabled={isExportingPdf}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F4C3A] bg-white border border-[#0F4C3A] rounded-lg hover:bg-[#0F4C3A]/5 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#146F72] bg-white border border-[#146F72] rounded-lg hover:bg-[#146F72]/5 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
               >
                 <FileDown className="w-4 h-4" />
                 <span>{isExportingPdf ? 'جاري إنشاء PDF...' : 'تصدير PDF'}</span>
@@ -348,7 +342,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handlePrintSingle}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] rounded-lg hover:bg-[#0B3A2C] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#146F72] rounded-lg hover:bg-[#0D5255] transition-colors whitespace-nowrap shrink-0"
               >
                 <Printer className="w-4 h-4" />
                 <span>طباعة الشهادة</span>
@@ -363,14 +357,14 @@ export default function App() {
           <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-stone-900 text-balance">
-                شهادة إنجاز وتميز — جمعية تحفيظ القرآن الكريم بوادي حلي
+                {data.title} — جمعية تحفيظ القرآن الكريم بوادي حلي
               </h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
                 <span>مقاس A4 أفقي</span>
                 <span aria-hidden="true">·</span>
                 <span>حلقة {data.circleName}</span>
                 <span aria-hidden="true">·</span>
-                <span>المسار الألماسي</span>
+                <span>اختبار {data.examName}</span>
               </div>
             </div>
 
@@ -382,7 +376,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors whitespace-nowrap shrink-0"
               >
                 {copiedText ? (
-                  <Check className="w-3.5 h-3.5 text-[#0F4C3A]" />
+                  <Check className="w-3.5 h-3.5 text-[#146F72]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -443,7 +437,7 @@ export default function App() {
                       href={exportedPdf.blobUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0F4C3A] text-white font-medium hover:bg-[#0B3A2C] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#146F72] text-white font-medium hover:bg-[#0D5255] transition-colors whitespace-nowrap"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>معاينة / فتح PDF</span>
@@ -480,7 +474,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedBatchIndex(null)}
-                    className="text-[#0F4C3A] font-medium hover:underline"
+                    className="text-[#146F72] font-medium hover:underline"
                   >
                     العودة للتحرير الفردي
                   </button>
@@ -527,7 +521,7 @@ export default function App() {
             <a
               href="mailto:Sa4081@gmail.com"
               dir="ltr"
-              className="text-[#0F4C3A] font-medium hover:underline"
+              className="text-[#146F72] font-medium hover:underline"
             >
               Sa4081@gmail.com
             </a>
