@@ -67,7 +67,7 @@ export default function App() {
   const [copiedText, setCopiedText] = useState(false);
 
   const previewContainerRef = useRef<HTMLDivElement>(null);
-  const exportSheetRef = useRef<HTMLDivElement>(null);
+  const visibleSheetRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(0.75);
 
   useEffect(() => {
@@ -170,7 +170,7 @@ export default function App() {
   }, [exportedPdf]);
 
   const handleExportPdf = async () => {
-    if (!exportSheetRef.current || isExportingPdf) return;
+    if (!visibleSheetRef.current || isExportingPdf) return;
     setIsExportingPdf(true);
     setPdfError(null);
     try {
@@ -178,7 +178,7 @@ export default function App() {
         ? ''
         : activeStudentName;
       const result = await exportCertificateToPdf(
-        exportSheetRef.current,
+        visibleSheetRef.current,
         studentForName,
       );
       setExportedPdf((prev) => {
@@ -221,17 +221,26 @@ export default function App() {
   };
 
   const handleDownloadPng = async () => {
-    if (!exportSheetRef.current || isExporting) return;
+    if (!visibleSheetRef.current || isExporting) return;
     setIsExporting(true);
     try {
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
-      const dataUrl = await toPng(exportSheetRef.current, {
+      visibleSheetRef.current.scrollIntoView({
+        behavior: 'auto',
+        block: 'center',
+      });
+      const dataUrl = await toPng(visibleSheetRef.current, {
         width: CERTIFICATE_CANVAS_WIDTH,
         height: CERTIFICATE_CANVAS_HEIGHT,
         pixelRatio: 2.5,
+        backgroundColor: '#ffffff',
         cacheBust: true,
+        style: {
+          transform: 'none',
+          margin: '0',
+        },
       });
       const link = document.createElement('a');
       const cleanName = activeStudentName.trim()
@@ -334,7 +343,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F4C3A] bg-white border border-[#0F4C3A] rounded-lg hover:bg-[#0F4C3A]/5 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
               >
                 <FileDown className="w-4 h-4" />
-                <span>{isExportingPdf ? 'جاري التصدير...' : 'تصدير PDF'}</span>
+                <span>{isExportingPdf ? 'جاري إنشاء PDF...' : 'تصدير PDF'}</span>
               </button>
               <button
                 type="button"
@@ -492,6 +501,7 @@ export default function App() {
                   }}
                 >
                   <CertificateSheet
+                    sheetRef={visibleSheetRef}
                     data={data}
                     studentNameOverride={
                       selectedBatchIndex !== null
@@ -523,23 +533,6 @@ export default function App() {
             </a>
           </div>
         </footer>
-      </div>
-
-      {/* Unscaled Offscreen Target for High-DPI PNG & PDF Export */}
-      <div
-        id="certificate-pdf-wrapper"
-        className="fixed -left-[9999px] top-0 pointer-events-none no-print"
-        aria-hidden="true"
-      >
-        <CertificateSheet
-          sheetRef={exportSheetRef}
-          data={data}
-          studentNameOverride={
-            selectedBatchIndex !== null
-              ? batchStudents[selectedBatchIndex]
-              : undefined
-          }
-        />
       </div>
 
       {/* Exact A4 Landscape Print Container */}
