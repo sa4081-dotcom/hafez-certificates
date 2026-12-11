@@ -1,0 +1,6 @@
+{
+  "name": "منصة شهادات حافظ - جمعية تحفيظ القرآن الكريم بوادي حلي",
+  "description": "أداة تصميم وإصدار شهادات الإنجاز والتميز لطلاب جمعية تحفيظ القرآن الكريم بوادي حلي (حافظ) مع دعم الطباعة والتصدير.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
