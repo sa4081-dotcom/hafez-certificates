@@ -38,10 +38,15 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
         ? '32px'
         : '37px';
 
+  const resolvedLogoUrl =
+    data.logoUrl.startsWith('/') && !data.logoUrl.startsWith(import.meta.env.BASE_URL)
+      ? `${import.meta.env.BASE_URL}${data.logoUrl.slice(1)}`
+      : data.logoUrl;
+
   const shouldRenderImageLogo =
-    data.showOfficialLogo && Boolean(data.logoUrl) && !logoLoadError;
+    data.showOfficialLogo && Boolean(resolvedLogoUrl) && !logoLoadError;
   const shouldRenderWatermark =
-    data.showLogoWatermark && Boolean(data.logoUrl) && !logoLoadError;
+    data.showLogoWatermark && Boolean(resolvedLogoUrl) && !logoLoadError;
   const watermarkOpacityValue = data.watermarkOpacity === 'medium' ? 0.13 : 0.075;
 
   return (
@@ -67,7 +72,7 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
           aria-hidden="true"
         >
           <img
-            src={data.logoUrl}
+            src={resolvedLogoUrl}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setLogoLoadError(true)}
@@ -93,7 +98,7 @@ export const CertificateSheet: React.FC<CertificateSheetProps> = ({
           {shouldRenderImageLogo ? (
             <div className="flex items-center justify-center">
               <img
-                src={data.logoUrl}
+                src={resolvedLogoUrl}
                 alt="شعار جمعية حافظ لتحفيظ القرآن الكريم بوادي حلي"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoLoadError(true)}
