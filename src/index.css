@@ -38,37 +38,68 @@
 @media print {
   html,
   body {
-    width: 297mm;
-    height: 210mm;
+    width: 297mm !important;
+    height: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
     background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  .no-print {
+  body.batch-print {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  header,
+  nav,
+  footer,
+  aside,
+  button {
     display: none !important;
   }
 
   .print-only-container {
     display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .print-page {
     width: 297mm !important;
     height: 210mm !important;
-    page-break-after: always;
-    break-after: page;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
   }
 
-  .print-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
+  .print-page > * {
+    transform: scale(0.998);
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+
+  .print-page.print-page-break {
+    page-break-after: always !important;
+    break-after: page !important;
   }
 }

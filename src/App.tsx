@@ -110,7 +110,16 @@ export default function App() {
       ? batchStudents[selectedBatchIndex]
       : data.studentName;
 
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      document.body.classList.remove('batch-print');
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
   const handlePrintSingle = () => {
+    document.body.classList.remove('batch-print');
     setPrintMode('single');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -121,6 +130,11 @@ export default function App() {
 
   const handlePrintBatch = () => {
     if (batchStudents.length === 0) return;
+    if (batchStudents.length > 1) {
+      document.body.classList.add('batch-print');
+    } else {
+      document.body.classList.remove('batch-print');
+    }
     setPrintMode('batch');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -396,7 +410,12 @@ export default function App() {
       <div className="hidden print-only-container">
         {printMode === 'batch' && batchStudents.length > 0 ? (
           batchStudents.map((student, idx) => (
-            <div key={`${student}-${idx}`} className="print-page">
+            <div
+              key={`${student}-${idx}`}
+              className={`print-page ${
+                idx < batchStudents.length - 1 ? 'print-page-break' : ''
+              }`}
+            >
               <CertificateSheet data={data} studentNameOverride={student} />
             </div>
           ))
